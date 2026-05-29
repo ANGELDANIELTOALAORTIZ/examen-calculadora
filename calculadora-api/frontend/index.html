@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora API</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://unpkg.com/vue@3"></script>
+</head>
+<body>
+
+<div id="app" class="container">
+
+    <h1>Calculadora Vue</h1>
+
+    <input type="number" v-model="num1" placeholder="Número 1">
+
+    <select v-model="operacion">
+        <option value="suma">Suma</option>
+        <option value="resta">Resta</option>
+        <option value="multiplicacion">Multiplicación</option>
+        <option value="division">División</option>
+    </select>
+
+    <input type="number" v-model="num2" placeholder="Número 2">
+
+    <button @click="calcular">
+        Calcular
+    </button>
+
+    <div id="resultado">
+        {{ resultado }}
+    </div>
+
+</div>
+
+<script>
+
+const { createApp } = Vue;
+
+createApp({
+
+    data() {
+        return {
+            num1: "",
+            num2: "",
+            operacion: "suma",
+            resultado: ""
+        };
+    },
+
+    methods: {
+
+        async calcular() {
+
+            if (this.num1 === "" || this.num2 === "") {
+                this.resultado = "Campos vacíos";
+                return;
+            }
+
+            try {
+
+                const response = await fetch("http://localhost/calculadora-api/backend/api.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        num1: this.num1,
+                        num2: this.num2,
+                        operacion: this.operacion
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    this.resultado = "Resultado: " + data.resultado;
+                } else {
+                    this.resultado = "Error: " + data.error;
+                }
+
+            } catch (error) {
+                this.resultado = "Error al conectar con la API";
+            }
+
+        }
+
+    }
+
+}).mount("#app");
+
+</script>
+
+</body>
+</html>
